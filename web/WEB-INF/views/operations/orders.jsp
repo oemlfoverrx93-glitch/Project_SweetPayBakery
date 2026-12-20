@@ -27,10 +27,13 @@ if(reconcile && !bankDue && !refundDue && !codDue) continue; shown++;
 <% } else { %><p><a class="ops-link" href="<%=path%>">← Về danh sách <%=reconcile?"đối soát":"đơn hàng"%></a></p><% } %>
 <% if(detail!=null) {
 int oid=OpsView.id(detail,"order_id"); String state=Sql.string(detail,"order_status"),method=Sql.string(detail,"receive_method"),payment=Sql.string(detail,"payment_status"),payMethod=Sql.string(detail,"payment_method");
-List<String> next=OrderPolicy.next(opsRole,state,method);
+List<String> next=OrderPolicy.next(opsRole,state,method,payment);
 if("requested".equals(detail.get("cancel_status"))) next.removeIf(v->!"cancelled".equals(v));
 if(!"COD".equals(payMethod)&&!"paid".equals(payment)) next.removeIf(v->Arrays.asList("confirmed","shipping","completed").contains(v));
-if(detail.get("driver_id")==null) next.removeIf(v->"shipping".equals(v)||"delivery_failed".equals(v)||"completed".equals(v)&&"delivery".equals(method));
+if (detail.get("driver_id") == null && "delivery".equals(method)
+        && !OrderPolicy.canFinishAtStore(opsRole, state, method, payment)) {
+    next.removeAll(Arrays.asList("shipping", "delivery_failed", "completed"));
+}
 %>
 <div id="order-detail" class="ops-detail-anchor ops-two"><section class="ops-card"><div class="ops-card-header"><h2><%=OpsView.text(detail,"order_code")%></h2><span class="ops-badge <%=OpsView.e(state)%>"><%=OpsView.label(state)%></span></div>
 <div class="ops-detail-grid"><div><small>Người nhận</small><strong><%=OpsView.text(detail,"recipient_name")%></strong></div><div><small>Liên hệ</small><%=OpsView.text(detail,"recipient_phone")%></div><div><small>Địa chỉ</small><%=OpsView.text(detail,"shipping_address")%></div><div><small>Hình thức nhận</small><%=OpsView.label(method)%></div><div><small>Ghi chú của khách</small><span class="ops-note"><%=OpsView.text(detail,"note")%></span></div><div><small>Người giao hàng</small><%=detail.get("driver_name")==null?"Chưa phân công":OpsView.text(detail,"driver_name")%></div></div>

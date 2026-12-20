@@ -5,7 +5,13 @@ import java.util.*;
 /** The same transition rules drive the UI and server-side enforcement. */
 public final class OrderPolicy {
     private OrderPolicy() { }
-    public static List<String> next(String role, String status, String method) {
+    public static boolean canFinishAtStore(String role, String status, String method, String paymentStatus) {
+        return "store_staff".equals(role)
+                && ("confirmed".equals(status) || "preparing".equals(status))
+                && ("pickup".equals(method) || ("delivery".equals(method) && "paid".equals(paymentStatus)));
+    }
+
+    public static List<String> next(String role, String status, String method, String paymentStatus) {
         boolean store = "admin".equals(role) || "store_staff".equals(role);
         boolean driver = "admin".equals(role) || "delivery_staff".equals(role);
         List<String> result = new ArrayList<>();
@@ -13,6 +19,7 @@ public final class OrderPolicy {
             if ("pending".equals(status)) result.add("confirmed");
             if ("confirmed".equals(status)) result.add("preparing");
             if ("preparing".equals(status)) result.add("pickup".equals(method) ? "ready_for_pickup" : "ready_for_delivery");
+            if (canFinishAtStore(role, status, method, paymentStatus)) result.add("completed");
             if ("ready_for_pickup".equals(status) && "pickup".equals(method)) result.add("completed");
             if ("delivery_failed".equals(status)) result.add("ready_for_delivery");
         }

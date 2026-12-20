@@ -51,9 +51,10 @@ public class OrderWorkflowService {
                     note = "Nhân viên giao hàng #" + driverId + (note.isEmpty() ? "" : ": " + note);
                     require(note.length() <= 500, "Ghi chú quá dài.");
                 } else if ("transition".equals(action)) {
-                    require(OrderPolicy.next(role,state,method).contains(target), "Bước xử lý không hợp lệ hoặc bạn không có quyền.");
+                    require(OrderPolicy.next(role,state,method,payStatus).contains(target), "Bước xử lý không hợp lệ hoặc bạn không có quyền.");
                     require(!requested || "cancelled".equals(target), "Đơn đang có yêu cầu hủy, cần quản trị viên giải quyết trước.");
-                    if ("shipping".equals(target) || ("completed".equals(target) && "delivery".equals(method)) || "delivery_failed".equals(target))
+                    if ("shipping".equals(target) || ("completed".equals(target) && "delivery".equals(method)
+                            && !OrderPolicy.canFinishAtStore(role, state, method, payStatus)) || "delivery_failed".equals(target))
                         require((admin || driver) && d != null, "Đơn phải được phân công cho nhân viên giao hàng này.");
                     if ("confirmed".equals(target) || "shipping".equals(target) || "completed".equals(target))
                         require("COD".equals(payMethod) || "paid".equals(payStatus), "Đơn trả trước cần được xác nhận thanh toán.");
