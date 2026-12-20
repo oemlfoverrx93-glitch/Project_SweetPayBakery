@@ -1,0 +1,21 @@
+<%@page pageEncoding="UTF-8" import="java.util.*,java.math.BigDecimal,com.sweetpay.model.*,com.sweetpay.util.*"%>
+<%
+    String base = request.getContextPath();
+    Map<Integer,CartItem> cart = (Map<Integer,CartItem>)session.getAttribute("cart");
+    if (cart == null) cart = Collections.emptyMap();
+    int cartCount = cart.values().stream().mapToInt(CartItem::getQuantity).sum();
+    String csrfToken = CsrfUtil.getToken(session);
+    java.text.NumberFormat money = java.text.NumberFormat.getIntegerInstance(Locale.forLanguageTag("vi-VN"));
+%>
+<!doctype html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title><%=pageTitle%> · SweetBakery</title>
+    <link rel="stylesheet" href="<%=base%>/assets/buoi4/bakery.css">
+    <link rel="stylesheet" href="<%=base%>/assets/css/store.css">
+</head>
+<body>
+<%@include file="checkout-header.jspf"%>
+<main class="wrap main">

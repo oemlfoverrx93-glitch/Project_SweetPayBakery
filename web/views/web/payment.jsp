@@ -9,13 +9,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Thanh toán chuyển khoản - SweetPay Bakery</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700&family=Open+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="<%=request.getContextPath()%>/assets/css/style.css?v=20260611-luxury1" rel="stylesheet">
+    <link rel="stylesheet" href="<%=request.getContextPath()%>/assets/buoi4/bakery.css">
+    <link rel="stylesheet" href="<%=request.getContextPath()%>/assets/css/checkout.css">
+    <link rel="stylesheet" href="<%=request.getContextPath()%>/assets/css/store.css">
 </head>
-<body class="sweet-payment-page">
+<body>
 <%
     String qrText = (String) request.getAttribute("qrText");
     String amount = (String) request.getAttribute("amount");
@@ -29,102 +27,47 @@
         return;
     }
 
-    String bankName      = (account != null) ? account.getBankName()      : "Ngân hàng Quân đội (MB Bank)";
-    String accountNumber = (account != null) ? account.getAccountNumber() : "240220060903";
-    String accountHolder = (account != null) ? account.getAccountHolder() : "Nguyễn Thị Tuyết Mai";
-    String encodedQR     = URLEncoder.encode(qrText, "UTF-8");
-
-    String formattedAmount = amount;
-    try {
-        long amountLong = Long.parseLong(amount);
-        formattedAmount = String.format("%,d", amountLong).replace(",", ".");
-    } catch (NumberFormatException nfe) { }
+    String bankName = account.getBankName();
+    String accountNumber = account.getAccountNumber();
+    String accountHolder = account.getAccountHolder();
+    String base = request.getContextPath();
+    int cartCount = 0;
+    String encodedQR = URLEncoder.encode(qrText, "UTF-8");
+    String formattedAmount = java.text.NumberFormat.getIntegerInstance(java.util.Locale.forLanguageTag("vi-VN")).format(new java.math.BigDecimal(amount));
 %>
-
-<main class="container sweet-shell">
-    <div class="row justify-content-center">
-        <div class="col-sm-11 col-md-8 col-lg-6">
-            <div class="text-center mb-4">
-                <span class="sweet-eyebrow justify-content-center">Thanh toán</span>
-                <h1 class="sweet-page-title">Chuyển khoản đơn bánh</h1>
-                <p class="sweet-page-subtitle mx-auto">Quét mã QR hoặc chuyển khoản thủ công theo đúng số tiền và nội dung bên dưới.</p>
+<%@include file="checkout-header.jspf"%>
+<main class="wrap main">
+    <div class="page-head">
+        <h1>Thanh toán bằng VietQR</h1>
+        <p class="muted">Đơn hàng <strong><%=HtmlUtil.escape(orderCode)%></strong> · Chờ thanh toán</p>
+    </div>
+    <div class="split equal transfer">
+        <section class="panel qr">
+            <h2>Quét mã bằng ứng dụng ngân hàng</h2>
+            <img src="<%=base%>/generateQR?text=<%=encodedQR%>" alt="VietQR cho đơn <%=HtmlUtil.escape(orderCode)%>" width="300" height="300">
+            <strong><%=formattedAmount%> ₫</strong>
+        </section>
+        <section class="panel stack">
+            <h2>Thông tin chuyển khoản</h2>
+            <div class="summary">
+                <div>Ngân hàng<strong><%=HtmlUtil.escape(bankName)%></strong></div>
+                <div>Chủ tài khoản<strong><%=HtmlUtil.escape(accountHolder)%></strong></div>
+                <div>Số tài khoản<strong id="stk"><%=HtmlUtil.escape(accountNumber)%></strong></div>
+                <button type="button" class="button alt slim" onclick="copyText('stk',this)">Sao chép số tài khoản</button>
+                <div>Nội dung<strong id="content"><%=HtmlUtil.escape(orderCode)%></strong></div>
+                <button type="button" class="button alt slim" onclick="copyText('content',this)">Sao chép nội dung</button>
+                <div class="total">Tổng thanh toán<strong><%=formattedAmount%> ₫</strong></div>
             </div>
-
-            <div class="checkout-steps">
-                <div class="checkout-step">1. Giỏ hàng</div>
-                <div class="checkout-step">2. Thông tin</div>
-                <div class="checkout-step is-active">3. Thanh toán</div>
-                <div class="checkout-step">4. Hoàn tất</div>
-            </div>
-
-            <div class="card payment-card">
-                <div class="card-body p-4">
-                    <div class="text-center mb-4">
-                        <div class="qr-box">
-                            <img src="<%=request.getContextPath()%>/generateQR?text=<%=encodedQR%>"
-                                 alt="Mã QR chuyển khoản"
-                                 width="240" height="240" />
-                        </div>
-                        <p class="text-muted mt-2 mb-0 small">Mở app ngân hàng và quét mã QR</p>
-                    </div>
-
-                    <hr>
-
-                    <p class="sweet-eyebrow">Thông tin chuyển khoản</p>
-                    <table class="info-table w-100">
-                        <tr>
-                            <td>Ngân hàng</td>
-                            <td><%=HtmlUtil.escape(bankName)%></td>
-                        </tr>
-                        <tr>
-                            <td>Chủ tài khoản</td>
-                            <td><%=HtmlUtil.escape(accountHolder)%></td>
-                        </tr>
-                        <tr>
-                            <td>Số tài khoản</td>
-                            <td>
-                                <span id="stk"><%=HtmlUtil.escape(accountNumber)%></span>
-                                <button class="copy-btn" onclick="copyText('stk', this)" type="button">Sao chép</button>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>Số tiền</td>
-                            <td class="amount-text"><%=formattedAmount%> VND</td>
-                        </tr>
-                        <tr>
-                            <td>Nội dung CK</td>
-                            <td>
-                                <span id="content"><%=HtmlUtil.escape(orderCode)%></span>
-                                <button class="copy-btn" onclick="copyText('content', this)" type="button">Sao chép</button>
-                            </td>
-                        </tr>
-                    </table>
-
-                    <div class="alert alert-warning mt-4 mb-4">
-                        Vui lòng chuyển đúng số tiền và đúng nội dung để đơn hàng được xử lý nhanh nhất.
-                    </div>
-
-                    <div class="d-grid gap-2">
-                        <form action="<%=request.getContextPath()%>/payment" method="post" class="d-grid">
-                            <input type="hidden" name="csrfToken" value="<%=csrfToken%>">
-                            <input type="hidden" name="orderId" value="<%=orderId%>">
-                            <button type="submit" class="btn btn-confirm">Thông báo tôi đã chuyển khoản</button>
-                        </form>
-                        <a href="<%=request.getContextPath()%>/home"
-                           class="btn btn-outline-secondary text-decoration-none text-center">
-                            Quay về trang chủ
-                        </a>
-                    </div>
-                </div>
-            </div>
-
-            <p class="text-center text-muted mt-3 small">
-                Mã đơn hàng: <strong><%=HtmlUtil.escape(orderCode)%></strong>. Admin sẽ xác nhận sau khi kiểm tra giao dịch.
-            </p>
-        </div>
+            <p class="muted">Kiểm tra người nhận trước khi chuyển. Cửa hàng sẽ xác nhận sau khi đối chiếu giao dịch.</p>
+            <form class="stack" action="<%=base%>/payment" method="post">
+                <input type="hidden" name="csrfToken" value="<%=csrfToken%>">
+                <input type="hidden" name="orderId" value="<%=orderId%>">
+                <button class="button">Thông báo đã chuyển khoản</button>
+                <a class="button alt" href="<%=base%>/order-detail?id=<%=orderId%>">Xem đơn hàng</a>
+            </form>
+        </section>
     </div>
 </main>
-
 <script>
 function copyText(elementId, btn) {
     var text = document.getElementById(elementId).innerText;
@@ -147,5 +90,6 @@ function copyText(elementId, btn) {
     }
 }
 </script>
+<%@include file="store-foot.jspf"%>
 </body>
 </html>

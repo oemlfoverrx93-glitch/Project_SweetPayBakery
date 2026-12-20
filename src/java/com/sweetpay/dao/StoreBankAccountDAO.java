@@ -10,7 +10,8 @@ public class StoreBankAccountDAO {
 
     public StoreBankAccount getDefaultAccount() {
         StoreBankAccount account = null;
-        String query = "SELECT TOP 1 * FROM store_bank_account WHERE is_default = 1";
+        String query = "IF OBJECT_ID('dbo.store_bank_account', 'U') IS NULL SELECT 1 WHERE 1=0 "
+                + "ELSE SELECT TOP 1 * FROM dbo.store_bank_account WHERE is_default = 1 ORDER BY account_id";
 
         try (Connection conn = DBContext.getConnection();
              PreparedStatement ps = conn.prepareStatement(query);

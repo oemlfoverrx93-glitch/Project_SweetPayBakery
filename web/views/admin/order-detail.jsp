@@ -44,23 +44,23 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Chi tiết đơn hàng Admin - SweetPay Bakery</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="<%=request.getContextPath()%>/assets/css/style.css?v=20260611-luxury1" rel="stylesheet">
+    <link rel="stylesheet" href="<%=request.getContextPath()%>/assets/css/operations.css">
+    <link rel="stylesheet" href="<%=request.getContextPath()%>/assets/css/console.css">
 </head>
-<body class="admin-page">
+<body class="ops-body admin-page">
+<%@page import="com.sweetpay.util.AuthSessionUtil,com.sweetpay.util.OpsView"%>
+<% String opsRole=AuthSessionUtil.role(session); String opsContext=request.getContextPath(); %>
+<div class="ops-layout">
+<%@include file="/WEB-INF/views/operations/_nav.jspf"%>
+<main class="ops-main">
+<header class="ops-top"><span>Quản lý cửa hàng</span><span><%=OpsView.e(session.getAttribute("userFullName"))%> · Quản trị viên</span></header>
+<div class="ops-content">
 <%
     Order order = (Order) request.getAttribute("order");
     Payment payment = (Payment) request.getAttribute("payment");
 %>
 <div class="container py-4">
-    <div class="admin-toolbar d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-        <h3 class="mb-0">Chi tiết đơn hàng (admin)</h3>
-        <div class="d-flex gap-2">
-            <a href="<%=request.getContextPath()%>/admin/orders" class="btn btn-outline-secondary">Danh sách đơn</a>
-            <a href="<%=request.getContextPath()%>/admin/products" class="btn btn-outline-secondary">Sản phẩm</a>
-            <a href="<%=request.getContextPath()%>/admin/dashboard" class="btn btn-outline-primary">Dashboard</a>
-            <a href="<%=request.getContextPath()%>/logout" class="btn btn-outline-dark">Đăng xuất</a>
-        </div>
-    </div>
+    <div class="ops-heading"><h3 class="mb-0">Chi tiết đơn hàng (admin)</h3></div>
 
     <% if ("1".equals(request.getParameter("updated"))) { %>
     <div class="alert alert-success">Đã cập nhật trạng thái đơn hàng/thanh toán.</div>
@@ -187,6 +187,9 @@
     </div>
     <% } %>
 </div>
+</div></main></div>
+<script>
+document.querySelectorAll('.ops-sidebar nav a').forEach(link => link.classList.toggle('active',link.pathname === location.pathname));
+</script>
 </body>
 </html>
-

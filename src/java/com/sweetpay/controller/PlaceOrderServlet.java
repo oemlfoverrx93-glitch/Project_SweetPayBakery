@@ -71,6 +71,26 @@ public class PlaceOrderServlet extends HttpServlet {
             return;
         }
 
+        Timestamp receiveTime = null;
+        String date = request.getParameter("receiveDate");
+        String slot = request.getParameter("receiveSlot");
+        if (date != null || slot != null) {
+            try {
+                if (date == null || slot == null || !slot.matches("8|10|12|14|16|18")) {
+                    throw new java.time.DateTimeException("Invalid slot");
+                }
+                java.time.LocalDateTime start = java.time.LocalDate.parse(date).atTime(Integer.parseInt(slot), 0);
+                if (!start.isAfter(java.time.LocalDateTime.now(java.time.ZoneId.of("Asia/Ho_Chi_Minh")))) {
+                    throw new java.time.DateTimeException("Past slot");
+                }
+                receiveTime = Timestamp.valueOf(start);
+            } catch (java.time.DateTimeException ex) {
+                forwardCheckoutWithError(request, response, userId, calculateTotal(cart), voucherCode,
+                        "Vui lòng chọn ngày nhận và khung giờ chưa bắt đầu.");
+                return;
+            }
+        }
+
         ProductDAO productDAO = new ProductDAO();
         List<OrderDetail> details = new ArrayList<>();
         BigDecimal subtotal = BigDecimal.ZERO;
@@ -83,12 +103,13 @@ public class PlaceOrderServlet extends HttpServlet {
             int productId = item.getProduct().getProductId();
             int quantity = item.getQuantity();
             Integer availableStock = productDAO.getAvailableStock(productId);
-            if (availableStock != null && quantity > availableStock) {
+            if (availableStock == null || quantity > availableStock) {
                 String productName = item.getProduct().getProductName() != null
                         ? item.getProduct().getProductName()
                         : "Sản phẩm này";
                 forwardCheckoutWithError(request, response, userId, calculateTotal(cart), voucherCode,
-                        productName + " chỉ còn " + availableStock + " sản phẩm trong kho.");
+                        availableStock == null ? "Chưa có thông tin tồn kho của " + productName + ". Vui lòng chọn bánh khác."
+                                : productName + " chỉ còn " + availableStock + " sản phẩm trong kho.");
                 return;
             }
 
@@ -142,6 +163,7 @@ public class PlaceOrderServlet extends HttpServlet {
         order.setRecipientPhone(recipientPhone);
         order.setShippingAddress(shippingAddress);
         order.setReceiveMethod(receiveMethod);
+        order.setReceiveTime(receiveTime);
         order.setSubtotal(subtotal);
         order.setDiscountAmount(discountAmount);
         order.setShippingFee(shippingFee);

@@ -1,0 +1,38 @@
+<%@page pageEncoding="UTF-8" import="java.util.Map,java.time.LocalDate,java.time.temporal.ChronoUnit"%>
+<%
+    Map<String,List<Map<String,Object>>> overview = (Map<String,List<Map<String,Object>>>) request.getAttribute("overview");
+    if(overview != null) {
+        LocalDate start = LocalDate.parse(spendingStartDate);
+        long days = ChronoUnit.DAYS.between(start,LocalDate.parse(spendingEndDate))+1;
+        int groups = (int)Math.min(5, (days+6)/7);
+        long interval = days<=35 ? 7 : (days+groups-1)/groups;
+        double[] totals = new double[groups];
+        for(Map<String,Object> day : overview.get("daily")) {
+            long offset = ChronoUnit.DAYS.between(start,LocalDate.parse(day.get("day").toString()));
+            totals[(int)(offset/interval)] += ((Number)day.get("revenue")).doubleValue();
+        }
+        double peak = java.util.Arrays.stream(totals).max().orElse(0);
+%>
+<div class="ops-two">
+    <section class="ops-card">
+        <h2>Doanh thu theo <%=interval==7?"tuần":"kỳ"%></h2>
+        <p><%=spendingStartDate%> – <%=spendingEndDate%></p>
+        <% if(peak == 0){ %><p class="ops-muted">Chưa có doanh thu trong khoảng ngày đã chọn.</p><% } else { %>
+        <div class="sales-chart">
+            <% for(int i=0;i<groups;i++){ %>
+            <div style="height:<%=100*totals[i]/peak%>%" title="<%=OpsView.money(totals[i])%>">
+                <span><%=start.plusDays(i*interval).format(java.time.format.DateTimeFormatter.ofPattern("dd/MM"))%></span>
+            </div>
+            <% } %>
+        </div>
+        <% } %>
+    </section>
+    <section class="ops-card"><h2>Bánh bán chạy</h2>
+        <table><thead><tr><th>Sản phẩm</th><th>Số lượng</th></tr></thead><tbody>
+        <% for(Map<String,Object> product:overview.get("products")){ %>
+            <tr><td><%=OpsView.text(product,"product_name")%></td><td><%=OpsView.text(product,"quantity")%></td></tr>
+        <% } if(overview.get("products").isEmpty()){ %><tr><td colspan="2">Chưa có đơn hoàn tất trong kỳ.</td></tr><% } %>
+        </tbody></table>
+    </section>
+</div>
+<% } %>

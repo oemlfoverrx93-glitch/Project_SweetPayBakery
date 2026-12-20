@@ -1,10 +1,14 @@
 # SweetPay Bakery – Nhóm 3
 
+## Cập nhật cơ sở dữ liệu đã có
+
+Chạy [10_reviews.sql](sql/10_reviews.sql) một lần trong SSMS để bổ sung bảng đánh giá. Khách có thể đánh giá từng bánh trong đơn hoàn tất. Quản trị viên duyệt, ẩn và phản hồi tại mục Đánh giá.
+
 ## Chạy trên máy mới
 
 Cần SQL Server 2022, SSMS, JDK 21, NetBeans và Tomcat 9.
 
-1. Tải **Code → Download ZIP**, giải nén. Trong SSMS, kết nối SQL Server bằng tài khoản có quyền tạo database. Mở [SweetPayBakery_Nhom3.sql](sql/SweetPayBakery_Nhom3.sql) và nhấn **F5** chạy toàn bộ. File tạo 16 bảng, 15 sản phẩm và 15 đơn mẫu. Nếu đã có SweetPayBakery, script dừng để bảo vệ dữ liệu. Chỉ cần chạy file này. Tránh chạy 01_schema.sql vì script đó xóa database cũ.
+1. Tải **Code → Download ZIP**, giải nén. Trong SSMS, kết nối SQL Server bằng tài khoản có quyền tạo database. Mở [SweetPayBakery_Nhom3.sql](sql/SweetPayBakery_Nhom3.sql) và nhấn **F5** chạy toàn bộ. File tạo 17 bảng, 15 sản phẩm và 15 đơn mẫu. Nếu đã có SweetPayBakery, script dừng để bảo vệ dữ liệu. Chỉ cần chạy file này. Tránh chạy 01_schema.sql vì script đó xóa database cũ.
 2. Mở PowerShell tại thư mục chứa README này và chạy lệnh dưới để tải JDBC và ZXing từ Maven Central. Script kiểm tra SHA-256 của từng thư viện.
 
    ~~~powershell

@@ -1,0 +1,37 @@
+:root {--ink:#2e2220;--muted:#6b5953;--cream:#f7f4f3;--paper:#fffefd;--line:#e6dad1;--brown:#803444;--green:#255943}
+body.ops-body {font:15px/1.5 "Segoe UI",Arial,sans-serif;color:var(--ink)}
+.ops-body .ops-sidebar {background:#392529;color:#fff1ed;width:215px;padding:22px 13px;overflow-y:auto}
+.ops-body .ops-brand {color:#fff5ee;font:normal 1.85rem Georgia,serif;letter-spacing:-.07em;padding:0 9px;text-decoration:none}
+.ops-body .ops-nav-label {color:#e2c4be;letter-spacing:0;text-transform:none;font-size:14px;margin:5px 9px 18px}
+.ops-body .ops-sidebar a:not(.ops-brand) {color:#fff1ed;text-decoration:none;padding:9px 10px;font-weight:550;margin-bottom:4px}
+.ops-body .ops-sidebar nav a:is(.active,:hover),.ops-sidebar-bottom a:hover {background:var(--brown);color:white}
+.ops-sidebar-bottom {border-color:#654348;padding-top:10px}
+.ops-top {background:#fff;padding:13px 25px;font-size:14px}
+.ops-content {padding:24px 25px 38px}
+.ops-body h1,.ops-body .ops-heading h3 {font:700 clamp(1.7rem,3vw,2.45rem)/1.14 "Segoe UI",sans-serif;letter-spacing:-.035em}
+.ops-body h2,.ops-body h5 {font:700 1.25rem/1.3 "Segoe UI",sans-serif}
+.ops-body .ops-stat strong {font:700 1.4rem "Segoe UI",sans-serif;color:var(--brown)}
+.ops-body .card,.ops-body .ops-card,.ops-body .ops-stat {background:var(--paper);border:1px solid var(--line);border-radius:14px;box-shadow:none!important}
+.ops-body .btn,.ops-body button:not(.btn) {border-radius:8px;font-weight:600}
+.ops-body .btn-primary,.ops-body button:not(.secondary):not(.danger):not(.btn) {background:var(--brown);border-color:var(--brown);color:white}
+.ops-body .btn-outline-primary,.ops-body .btn-outline-secondary {color:var(--brown);border:1px solid var(--line);background:#fff}
+.ops-body .btn:hover,.ops-body button:hover {filter:brightness(.91)}
+.ops-body th,.ops-body .table thead th {background:#f1e9e3;color:#4c3933}
+.ops-body td,.ops-body th {padding:11px 13px;border-color:var(--line)}
+.ops-body .admin-section img {max-width:85px;max-height:74px;object-fit:cover;border-radius:7px}
+.ops-body .form-control,.ops-body .form-select {border:1px solid #d7c7be;border-radius:8px}
+.sales-chart {height:160px;display:flex;align-items:end;justify-content:space-around;border-bottom:1px solid var(--line);margin:18px 0 30px}
+.sales-chart div {width:14%;background:#8b4151;border-radius:6px 6px 0 0;position:relative}
+.sales-chart span {position:absolute;bottom:-26px;left:50%;transform:translateX(-50%);font-size:.85rem}
+.product-editor summary {margin-bottom:12px}
+.ops-body .product-editor .card {height:auto!important}
+@media(max-width:800px){
+ .ops-body .ops-sidebar {position:static;height:auto;width:100%;padding:12px}
+ .ops-layout {display:block}
+ .ops-body .ops-sidebar nav,.ops-sidebar-bottom {display:flex;overflow-x:auto;white-space:nowrap}
+ .ops-body .ops-nav-label {margin:4px 10px}
+ .ops-content,.ops-top {padding:14px}
+ .ops-body .ops-heading {flex-wrap:wrap}
+}
+.admin-page .btn[class*="outline"] {background:#fff;color:var(--brown)!important;border:1px solid var(--line)}
+.admin-page .btn.btn-warning {color:#392529!important}

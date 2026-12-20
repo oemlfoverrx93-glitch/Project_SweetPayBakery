@@ -11,9 +11,17 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Quản lý sản phẩm - SweetPay Bakery</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="<%=request.getContextPath()%>/assets/css/style.css?v=20260611-luxury1" rel="stylesheet">
+    <link rel="stylesheet" href="<%=request.getContextPath()%>/assets/css/operations.css">
+    <link rel="stylesheet" href="<%=request.getContextPath()%>/assets/css/console.css">
 </head>
-<body class="admin-page">
+<body class="ops-body admin-page">
+<%@page import="com.sweetpay.util.AuthSessionUtil,com.sweetpay.util.OpsView"%>
+<% String opsRole=AuthSessionUtil.role(session); String opsContext=request.getContextPath(); %>
+<div class="ops-layout">
+<%@include file="/WEB-INF/views/operations/_nav.jspf"%>
+<main class="ops-main">
+<header class="ops-top"><span>Quản lý cửa hàng</span><span><%=OpsView.e(session.getAttribute("userFullName"))%> · Quản trị viên</span></header>
+<div class="ops-content">
 <%
     List<Product> products = (List<Product>) request.getAttribute("products");
     List<Category> categories = (List<Category>) request.getAttribute("categories");
@@ -26,18 +34,8 @@
         selectedStatus = "all";
     }
 %>
-<div class="container-fluid py-4 px-3 px-md-4">
-    <div class="admin-toolbar d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-        <a href="<%=request.getContextPath()%>/admin/fulfillment" class="btn btn-outline-primary">Điều hành cửa hàng</a>
-<h3 class="mb-0">Quản lý sản phẩm</h3>
-        <div class="d-flex gap-2">
-            <a href="<%=request.getContextPath()%>/admin/dashboard" class="btn btn-outline-primary">Dashboard</a>
-            <a href="<%=request.getContextPath()%>/admin/orders" class="btn btn-outline-secondary">Đơn hàng</a>
-            <a href="<%=request.getContextPath()%>/admin/users" class="btn btn-outline-secondary">Khách hàng</a>
-            <a href="<%=request.getContextPath()%>/products" class="btn btn-outline-secondary">Trang sản phẩm</a>
-            <a href="<%=request.getContextPath()%>/logout" class="btn btn-outline-dark">Đăng xuất</a>
-        </div>
-    </div>
+<div class="admin-section">
+    <div class="ops-heading"><h3 class="mb-0">Quản lý sản phẩm</h3></div>
 
     <% if ("1".equals(request.getParameter("created"))) { %>
     <div class="alert alert-success">Đã thêm sản phẩm mới thành công.</div>
@@ -73,7 +71,8 @@
     <% } %>
 
     <div class="row g-3 mb-3">
-        <div class="col-lg-4">
+        <details class="product-editor" <%=request.getAttribute("editProduct")!=null || error!=null?"open":""%>>
+            <summary class="btn btn-primary">Thêm / sửa sản phẩm</summary>
             <div class="card shadow-sm h-100">
                 <div class="card-body">
                     <%
@@ -176,9 +175,9 @@
                     <% } %>
                 </div>
             </div>
-        </div>
+        </details>
 
-        <div class="col-lg-8">
+        <div class="col-12">
             <div class="card shadow-sm h-100">
                 <div class="card-body">
                     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
@@ -228,7 +227,7 @@
                             <tr>
                                 <td><%=product.getProductId()%></td>
                                 <td>
-                                    <img src="<%=request.getContextPath()%>/<%=HtmlUtil.escape(image)%>" class="thumb" alt="<%=HtmlUtil.escape(product.getProductName())%>">
+                                    <img src="<%=request.getContextPath()%>/<%=HtmlUtil.escape(image)%>" class="thumb" onerror="this.onerror=null;this.src='<%=opsContext%>/assets/buoi4/dau.webp'" alt="<%=HtmlUtil.escape(product.getProductName())%>">
                                 </td>
                                 <td>
                                     <div class="fw-semibold"><%=HtmlUtil.escape(product.getProductName())%></div>
@@ -280,5 +279,9 @@
         </div>
     </div>
 </div>
+</div></main></div>
+<script>
+document.querySelectorAll('.ops-sidebar nav a').forEach(link => link.classList.toggle('active',link.pathname === location.pathname));
+</script>
 </body>
 </html>

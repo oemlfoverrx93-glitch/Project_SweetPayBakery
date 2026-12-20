@@ -30,9 +30,17 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Quản lý đơn hàng - SweetPay Bakery</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="<%=request.getContextPath()%>/assets/css/style.css?v=20260611-luxury1" rel="stylesheet">
+    <link rel="stylesheet" href="<%=request.getContextPath()%>/assets/css/operations.css">
+    <link rel="stylesheet" href="<%=request.getContextPath()%>/assets/css/console.css">
 </head>
-<body class="admin-page">
+<body class="ops-body admin-page">
+<%@page import="com.sweetpay.util.AuthSessionUtil,com.sweetpay.util.OpsView"%>
+<% String opsRole=AuthSessionUtil.role(session); String opsContext=request.getContextPath(); %>
+<div class="ops-layout">
+<%@include file="/WEB-INF/views/operations/_nav.jspf"%>
+<main class="ops-main">
+<header class="ops-top"><span>Quản lý cửa hàng</span><span><%=OpsView.e(session.getAttribute("userFullName"))%> · Quản trị viên</span></header>
+<div class="ops-content">
 <%
     List<Order> orders = (List<Order>) request.getAttribute("orders");
     String selectedOrderStatus = (String) request.getAttribute("selectedOrderStatus");
@@ -48,17 +56,8 @@
         keyword = "";
     }
 %>
-<div class="container-fluid py-4 px-3 px-md-4">
-    <div class="admin-toolbar d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-        <h3 class="mb-0">Quản lý đơn hàng</h3>
-        <div class="d-flex gap-2">
-            <a href="<%=request.getContextPath()%>/admin/dashboard" class="btn btn-outline-primary">Dashboard</a>
-            <a href="<%=request.getContextPath()%>/admin/products" class="btn btn-outline-secondary">Sản phẩm</a>
-            <a href="<%=request.getContextPath()%>/admin/users" class="btn btn-outline-secondary">Khách hàng</a>
-            <a href="<%=request.getContextPath()%>/home" class="btn btn-outline-secondary">Trang chủ</a>
-            <a href="<%=request.getContextPath()%>/logout" class="btn btn-outline-dark">Đăng xuất</a>
-        </div>
-    </div>
+<div class="admin-section">
+    <div class="ops-heading"><h3 class="mb-0">Quản lý đơn hàng</h3></div>
 
     <% if ("1".equals(request.getParameter("updated"))) { %>
     <div class="alert alert-success">Đã cập nhật trạng thái đơn hàng/thanh toán.</div>
@@ -187,6 +186,9 @@
     </div>
     <% } %>
 </div>
+</div></main></div>
+<script>
+document.querySelectorAll('.ops-sidebar nav a').forEach(link => link.classList.toggle('active',link.pathname === location.pathname));
+</script>
 </body>
 </html>
-

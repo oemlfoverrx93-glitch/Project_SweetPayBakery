@@ -1,7 +1,6 @@
-<%@page import="java.util.List"%>
-<%@page import="com.sweetpay.model.Order"%>
-<%@page import="com.sweetpay.util.HtmlUtil"%>
 <%@page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
+<% String pageTitle = "Lịch sử đơn hàng"; %>
+<%@include file="store-head.jspf"%>
 <%!
     private String viStatus(String status) {
         if (status == null) return "-";
@@ -22,20 +21,7 @@
         return status;
     }
 %>
-<!DOCTYPE html>
-<html lang="vi">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Lịch sử đơn hàng - SweetPay Bakery</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700&family=Open+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="<%=request.getContextPath()%>/assets/css/style.css?v=20260611-luxury1" rel="stylesheet">
-</head>
-<body class="sweet-order-page">
-<main class="container-xxl sweet-shell">
+
     <div class="sweet-page-heading">
         <div>
             <span class="sweet-eyebrow">Đơn hàng</span>
@@ -59,6 +45,23 @@
         <a href="<%=request.getContextPath()%>/products" class="btn sweet-btn-primary mt-2">Khám phá thực đơn</a>
     </div>
     <% } else { %>
+    <div class="actions filters">
+        <% for(String[] tab:new String[][]{{"","Tất cả"},{"pending","Chờ xác nhận"},{"preparing","Đang chuẩn bị"},{"shipping","Đang giao"},{"completed","Đã giao"},{"cancelled","Đã hủy"}}){ %>
+        <button type="button" class="button slim alt" data-filter="<%=tab[0]%>"><%=tab[1]%></button>
+        <% } %>
+    </div>
+    <script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const filters = document.querySelectorAll('[data-filter]');
+        filters.forEach(button => button.onclick = () => {
+            filters.forEach(item => item.classList.toggle('alt', item !== button));
+            const rows = document.querySelectorAll('[data-state]');
+            rows.forEach(row => row.hidden = !!button.dataset.filter && row.dataset.state !== button.dataset.filter);
+            document.getElementById('emptyTab').hidden = [...rows].some(row => !row.hidden);
+        });
+        filters[0].click();
+    });
+    </script>
     <div class="card">
         <div class="card-body p-0">
             <div class="table-responsive">
@@ -75,7 +78,7 @@
                     </thead>
                     <tbody>
                     <% for (Order order : orders) { %>
-                    <tr>
+                    <tr data-state="<%=HtmlUtil.escape(order.getOrderStatus())%>">
                         <td><strong><%=HtmlUtil.escape(order.getOrderCode())%></strong></td>
                         <td><%=order.getOrderDate()%></td>
                         <td><%=String.format("%,.0f", order.getTotalAmount())%> VNĐ</td>
@@ -84,17 +87,22 @@
                         <td class="text-end">
                             <a class="btn btn-sm btn-primary"
                                href="<%=request.getContextPath()%>/order-detail?id=<%=order.getOrderId()%>">
-                                Xem chi tiết
+                                Chi tiết
                             </a>
+                            <% if("completed".equals(order.getOrderStatus())){ %>
+                            <a class="button slim" href="<%=base%>/review?id=<%=order.getOrderId()%>">Đánh giá</a>
+                            <% } %>
                         </td>
                     </tr>
                     <% } %>
-                    </tbody>
+                    <tr hidden id="emptyTab"><td colspan="6">Chưa có đơn hàng ở trạng thái này.</td></tr></tbody>
                 </table>
             </div>
         </div>
     </div>
     <% } %>
+
 </main>
+<%@include file="store-foot.jspf"%>
 </body>
 </html>

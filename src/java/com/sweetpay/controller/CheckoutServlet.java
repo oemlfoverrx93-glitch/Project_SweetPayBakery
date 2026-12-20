@@ -17,6 +17,17 @@ import javax.servlet.http.HttpSession;
 public class CheckoutServlet extends HttpServlet {
 
     @Override
+    protected void doPost(HttpServletRequest request, HttpServletResponse response)
+            throws ServletException, IOException {
+        request.setCharacterEncoding("UTF-8");
+        if (!com.sweetpay.util.CsrfUtil.isValid(request)) {
+            response.sendError(HttpServletResponse.SC_FORBIDDEN);
+            return;
+        }
+        doGet(request, response);
+    }
+
+    @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
 
@@ -44,7 +55,7 @@ public class CheckoutServlet extends HttpServlet {
         BigDecimal discountAmount = BigDecimal.ZERO;
         BigDecimal totalAfterDiscount = subtotal;
 
-        String voucherCode = trimToNull(request.getParameter("voucherCode"));
+        String voucherCode = request.getParameter("removeVoucher") != null ? null : trimToNull(request.getParameter("voucherCode"));
         if (voucherCode != null) {
             VoucherValidationResult voucherValidation = new VoucherDAO().validateVoucher(voucherCode, subtotal);
             if (voucherValidation.isValid()) {

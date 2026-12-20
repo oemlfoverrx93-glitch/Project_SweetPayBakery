@@ -531,6 +531,21 @@ PRINT N''Demo top customers seed completed. Use date range 2026-06-01 to 2026-06
     EXEC [SweetPayBakery].sys.sp_executesql N'
 UPDATE o SET payment_status=p.payment_status FROM dbo.orders o JOIN dbo.payments p ON p.order_id=o.order_id;
 ';
+    EXEC [SweetPayBakery].sys.sp_executesql N'
+IF OBJECT_ID(N''dbo.product_reviews'', N''U'') IS NULL
+BEGIN
+    CREATE TABLE dbo.product_reviews (
+        review_id int IDENTITY PRIMARY KEY,
+        order_id int NOT NULL REFERENCES dbo.orders(order_id),
+        product_id int NOT NULL REFERENCES dbo.products(product_id),
+        rating tinyint NOT NULL CHECK (rating BETWEEN 1 AND 5),
+        comment nvarchar(1000) NOT NULL,
+        visibility varchar(12) NOT NULL DEFAULT ''pending'' CHECK (visibility IN (''pending'',''visible'',''hidden'')),
+        reply nvarchar(1000),
+        created_at datetime2 NOT NULL DEFAULT SYSDATETIME(),
+        UNIQUE (order_id, product_id)
+    );
+END;';
     COMMIT;
     PRINT N'Đã tạo SweetPayBakery.';
 END TRY

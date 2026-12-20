@@ -79,6 +79,11 @@ public class AddToCartServlet extends HttpServlet {
 
         session.setAttribute("cart", cart);
 
+        if ("1".equals(request.getParameter("buyNow"))) {
+            String next = session.getAttribute("userId") == null ? "/login?redirect=/checkout" : "/checkout";
+            response.sendRedirect(request.getContextPath() + next);
+            return;
+        }
         response.sendRedirect(request.getContextPath() + "/product-detail?id=" + id + "&status=success");
     }
 

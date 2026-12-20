@@ -20,7 +20,7 @@ public class OrderHistoryServlet extends HttpServlet {
         HttpSession session = request.getSession();
         Integer userId = getLoggedInUserId(session);
         if (userId == null) {
-            response.sendRedirect(request.getContextPath() + "/home?error=login-required");
+            response.sendRedirect(request.getContextPath() + "/login?redirect=/order-history");
             return;
         }
 

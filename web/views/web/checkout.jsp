@@ -10,13 +10,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Thanh toán - SweetPay Bakery</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700&family=Open+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="<%=request.getContextPath()%>/assets/css/style.css?v=20260611-luxury1" rel="stylesheet">
+    <link rel="stylesheet" href="<%=request.getContextPath()%>/assets/buoi4/bakery.css">
+    <link rel="stylesheet" href="<%=request.getContextPath()%>/assets/css/checkout.css">
+    <link rel="stylesheet" href="<%=request.getContextPath()%>/assets/css/store.css">
 </head>
-<body class="sweet-checkout-page">
+<body>
 <%
     Map<Integer, CartItem> cart = (Map<Integer, CartItem>) session.getAttribute("cart");
     String csrfToken = CsrfUtil.getToken(session);
@@ -32,182 +30,133 @@
     if (discountAmount == null) {
         discountAmount = BigDecimal.ZERO;
     }
-    Object userIdObj = request.getAttribute("userId");
-    Integer userId = (userIdObj instanceof Integer) ? (Integer) userIdObj : null;
-
     String error = (String) request.getAttribute("error");
     String voucherCode = (String) request.getAttribute("voucherCode");
-    if (voucherCode == null) {
+    if (voucherCode == null && request.getParameter("removeVoucher") == null) {
         voucherCode = request.getParameter("voucherCode");
     }
     String voucherSuccess = (String) request.getAttribute("voucherSuccess");
     String voucherError = (String) request.getAttribute("voucherError");
+    String base = request.getContextPath();
+    int cartCount = cart == null ? 0 : cart.values().stream().mapToInt(CartItem::getQuantity).sum();
+    com.sweetpay.model.User customer = (com.sweetpay.model.User) session.getAttribute("user");
+    boolean pickup = "pickup".equals(request.getParameter("receiveMethod"));
+    String method = request.getParameter("paymentMethod");
+    boolean bank = method == null || "BANK_TRANSFER".equals(method);
+    java.text.NumberFormat money = java.text.NumberFormat.getIntegerInstance(java.util.Locale.forLanguageTag("vi-VN"));
+    java.util.function.BiFunction<String,String,String> value = (key, fallback) ->
+        HtmlUtil.escape(request.getParameter(key) == null ? fallback : request.getParameter(key));
 %>
-
-<header class="home-navbar">
-    <div class="home-navbar-inner container-xxl">
-        <a class="home-logo" href="<%=request.getContextPath()%>/home">SWEETPAY<span>BAKERY</span></a>
-        <nav class="home-nav-links d-none d-lg-flex">
-            <a href="<%=request.getContextPath()%>/home">Trang chủ</a>
-            <a href="<%=request.getContextPath()%>/products">Thực đơn</a>
-            <a href="<%=request.getContextPath()%>/cart">Giỏ hàng</a>
-        </nav>
-        <div class="home-nav-icons">
-            <a class="home-icon-button" href="<%=request.getContextPath()%>/cart" aria-label="Quay lại giỏ hàng">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path d="M6 6h15l-1.5 8.5H8L6 3H3"></path><circle cx="9" cy="20" r="1.5"></circle><circle cx="18" cy="20" r="1.5"></circle></svg>
-            </a>
-        </div>
+<%@include file="checkout-header.jspf"%>
+<main class="wrap main">
+    <div class="page-head">
+        <h1>Đặt hàng và thanh toán</h1>
+        <p class="muted"><a href="<%=base%>/cart">Giỏ hàng</a> › Thông tin nhận bánh › Thanh toán</p>
     </div>
-</header>
-
-<main class="container-xxl sweet-shell">
-    <div class="sweet-page-heading">
-        <div>
-            <span class="sweet-eyebrow">Thanh toán</span>
-            <h1 class="sweet-page-title">Hoàn tất đơn bánh</h1>
-            <p class="sweet-page-subtitle">Không có banner gây nhiễu ở bước này, chỉ còn thông tin nhận hàng và xác nhận đơn.</p>
-        </div>
-        <a href="<%=request.getContextPath()%>/cart" class="btn btn-outline-dark">Quay lại giỏ</a>
-    </div>
-
-    <div class="checkout-steps">
-        <div class="checkout-step">1. Giỏ hàng</div>
-        <div class="checkout-step is-active">2. Thông tin</div>
-        <div class="checkout-step">3. Thanh toán</div>
-        <div class="checkout-step">4. Hoàn tất</div>
-    </div>
-
-    <% if (error != null) { %>
-    <div class="alert alert-danger"><%= HtmlUtil.escape(error) %></div>
-    <% } %>
-
-    <% if (cart == null || cart.isEmpty()) { %>
-    <div class="alert alert-warning">
-        Giỏ hàng đang trống. <a href="<%=request.getContextPath()%>/products">Quay về thực đơn</a>
-    </div>
+    <% if (error != null) { %><p class="panel" role="alert"><%=HtmlUtil.escape(error)%></p><% } %>
+    <% if (cartCount == 0) { %>
+        <p>Giỏ hàng đang trống. <a href="<%=base%>/products">Chọn bánh</a></p>
     <% } else { %>
-
-    <form id="checkoutForm" action="<%=request.getContextPath()%>/place-order" method="post">
+    <form class="split" id="checkoutForm" action="<%=base%>/place-order" method="post">
         <input type="hidden" name="csrfToken" value="<%=csrfToken%>">
-        <input type="hidden" name="userId" value="<%=userId != null ? userId : ""%>">
-        <div class="row g-4">
-            <div class="col-lg-7">
-                <div class="card">
-                    <div class="card-body p-4">
-                        <h5 class="card-title mb-3">Thông tin nhận hàng</h5>
-
-                        <div class="mb-3">
-                            <label class="form-label">Họ và tên người nhận</label>
-                            <input type="text" name="recipientName" class="form-control" required
-                                   value="<%=HtmlUtil.escape(request.getParameter("recipientName"))%>">
-                        </div>
-
-                        <div class="mb-3">
-                            <label class="form-label">Số điện thoại</label>
-                            <input type="text" name="recipientPhone" class="form-control" required
-                                   value="<%=HtmlUtil.escape(request.getParameter("recipientPhone"))%>">
-                        </div>
-
-                        <div class="mb-3">
-                            <label class="form-label">Địa chỉ giao hàng</label>
-                            <textarea name="shippingAddress" class="form-control" rows="3" maxlength="255"><%=HtmlUtil.escape(request.getParameter("shippingAddress"))%></textarea>
-                            <small class="text-muted">Bắt buộc khi giao tận nơi; có thể để trống khi nhận tại tiệm.</small>
-                        </div>
-
-                        <div class="row g-3">
-                            <div class="col-md-6">
-                                <label class="form-label">Hình thức nhận hàng</label>
-                                <select name="receiveMethod" class="form-select">
-                                    <option value="delivery" <%= "delivery".equals(request.getParameter("receiveMethod")) || request.getParameter("receiveMethod") == null ? "selected" : "" %>>Giao tận nơi</option>
-                                    <option value="pickup" <%= "pickup".equals(request.getParameter("receiveMethod")) ? "selected" : "" %>>Nhận tại cửa hàng</option>
-                                </select>
-                            </div>
-                            <div class="col-md-6">
-                                <label class="form-label">Phương thức thanh toán</label>
-                                <select name="paymentMethod" class="form-select">
-                                    <option value="COD" <%= "COD".equals(request.getParameter("paymentMethod")) || request.getParameter("paymentMethod") == null ? "selected" : "" %>>COD</option>
-                                    <option value="BANK_TRANSFER" <%= "BANK_TRANSFER".equals(request.getParameter("paymentMethod")) ? "selected" : "" %>>Chuyển khoản</option>
-                                    <% if(com.sweetpay.util.VnpayConfig.configured()) { %><option value="VNPAY" <%= "VNPAY".equals(request.getParameter("paymentMethod")) ? "selected" : "" %>>VNPAY Sandbox (thử nghiệm)</option><% } %>
-                                </select>
-                            </div>
-                        </div>
-
-                        <div class="mt-3">
-                            <label class="form-label">Ghi chú cho tiệm bánh</label>
-                            <textarea name="note" class="form-control" rows="2" placeholder="VD: ít ngọt, ghi lời chúc, thời gian nhận..."><%=HtmlUtil.escape(request.getParameter("note"))%></textarea>
-                        </div>
-                    </div>
+        <section class="panel">
+            <h2>Thông tin nhận bánh</h2>
+            <div class="stack">
+                <div class="grid2">
+                    <label class="field">Người nhận *
+                        <input name="recipientName" autocomplete="name" maxlength="100" required value="<%=value.apply("recipientName",customer.getFullName())%>">
+                    </label>
+                    <label class="field">Số điện thoại *
+                        <input name="recipientPhone" type="tel" autocomplete="tel" required maxlength="19" value="<%=value.apply("recipientPhone",customer.getPhone())%>">
+                    </label>
                 </div>
-            </div>
-
-            <div class="col-lg-5">
-                <div class="card order-summary">
-                    <div class="card-body p-4">
-                        <h5 class="card-title mb-3">Tóm tắt đơn hàng</h5>
-                        <ul class="list-group list-group-flush mb-3">
-                            <%
-                                for (CartItem item : cart.values()) {
-                                    BigDecimal price = item.getProduct().getSalePrice() != null
-                                            ? item.getProduct().getSalePrice()
-                                            : item.getProduct().getPrice();
-                                    if (price == null) {
-                                        price = BigDecimal.ZERO;
-                                    }
-                                    BigDecimal lineTotal = price.multiply(BigDecimal.valueOf(item.getQuantity()));
-                            %>
-                            <li class="list-group-item px-0 d-flex justify-content-between gap-3">
-                                <div>
-                                    <div><strong><%=HtmlUtil.escape(item.getProduct().getProductName())%></strong></div>
-                                    <small class="text-muted">x <%=item.getQuantity()%></small>
-                                </div>
-                                <span><%=String.format("%,.0f", lineTotal)%> VNĐ</span>
-                            </li>
+                <div class="payment-choices">
+                    <label class="check"><input type="radio" name="receiveMethod" value="delivery" <%=pickup?"":"checked"%>>Giao tận nơi</label>
+                    <label class="check"><input type="radio" name="receiveMethod" value="pickup" <%=pickup?"checked":""%>>Nhận tại cửa hàng</label>
+                </div>
+                <label class="field" id="address">Địa chỉ giao *
+                    <input name="shippingAddress" maxlength="255" autocomplete="street-address" value="<%=value.apply("shippingAddress",customer.getAddress())%>">
+                </label>
+                <div class="grid2">
+                    <label class="field">Ngày nhận *
+                        <input name="receiveDate" type="date" required min="<%=java.time.LocalDate.now(java.time.ZoneId.of("Asia/Ho_Chi_Minh"))%>" value="<%=value.apply("receiveDate","")%>">
+                    </label>
+                    <label class="field">Khung giờ *
+                        <select name="receiveSlot" required>
+                            <option value="">Chọn khung giờ</option>
+                            <% for (int hour = 8; hour <= 18; hour += 2) { %>
+                            <option value="<%=hour%>" <%=String.valueOf(hour).equals(request.getParameter("receiveSlot"))?"selected":""%>><%=String.format("%02d:00 – %02d:00",hour,hour+2)%></option>
                             <% } %>
-                        </ul>
-
-                        <label class="form-label">Mã voucher</label>
-                        <div class="input-group mb-2">
-                            <input type="text" name="voucherCode" class="form-control" placeholder="Nhập mã giảm giá"
-                                   value="<%=HtmlUtil.escape(voucherCode)%>">
-                            <button type="submit"
-                                    class="btn btn-outline-dark"
-                                    formaction="<%=request.getContextPath()%>/checkout"
-                                    formmethod="get"
-                                    formnovalidate>
-                                Áp dụng
-                            </button>
-                        </div>
-                        <% if (voucherSuccess != null) { %>
-                        <div class="alert alert-success py-2"><%=HtmlUtil.escape(voucherSuccess)%></div>
-                        <% } else if (voucherError != null) { %>
-                        <div class="alert alert-warning py-2"><%=HtmlUtil.escape(voucherError)%></div>
-                        <% } %>
-
-                        <hr>
-                        <div class="d-flex justify-content-between mb-2">
-                            <span>Tạm tính</span>
-                            <span><%=String.format("%,.0f", subtotal)%> VNĐ</span>
-                        </div>
-                        <div class="d-flex justify-content-between mb-2 text-success">
-                            <span>Giảm giá</span>
-                            <span>-<%=String.format("%,.0f", discountAmount)%> VNĐ</span>
-                        </div>
-                        <div class="d-flex justify-content-between mb-3">
-                            <span>Phí giao hàng</span>
-                            <span>0 VNĐ</span>
-                        </div>
-                        <div class="d-flex justify-content-between align-items-end fw-bold">
-                            <span>Tổng thanh toán</span>
-                            <span class="fs-4"><%=String.format("%,.0f", grandTotal)%> VNĐ</span>
-                        </div>
-
-                        <button type="submit" class="btn btn-primary w-100 mt-4">Đặt hàng</button>
-                    </div>
+                        </select>
+                    </label>
+                </div>
+                <label class="field">Ghi chú giao bánh
+                    <input name="note" maxlength="255" placeholder="Ví dụ: Gọi trước khi giao" value="<%=value.apply("note","")%>">
+                </label>
+                <h3>Phương thức thanh toán</h3>
+                <div class="payment-choices">
+                    <label class="check"><input type="radio" name="paymentMethod" value="BANK_TRANSFER" <%=bank?"checked":""%>>Chuyển khoản VietQR</label>
+                    <label class="check"><input type="radio" name="paymentMethod" value="COD" <%="COD".equals(method)?"checked":""%>>Thanh toán khi nhận bánh</label>
+                    <% if (com.sweetpay.util.VnpayConfig.configured()) { %>
+                    <label class="check"><input type="radio" name="paymentMethod" value="VNPAY" <%="VNPAY".equals(method)?"checked":""%>>VNPAY Sandbox (thử nghiệm)</label>
+                    <% } %>
+                </div>
+                <p class="muted" id="qrHint">Sau khi đặt hàng, quét mã VietQR có sẵn số tiền và mã đơn.</p>
+                <div class="actions">
+                    <button class="button" id="placeOrder">Tiếp tục thanh toán</button>
+                    <a class="button alt" href="<%=base%>/cart">Về giỏ hàng</a>
                 </div>
             </div>
-        </div>
+        </section>
+        <aside class="stack">
+            <section class="panel">
+                <h2>Tóm tắt đơn hàng</h2>
+                <div class="summary">
+                    <div><span>Tạm tính</span><strong><%=money.format(subtotal)%> ₫</strong></div>
+                    <div><span>Phí giao hàng</span><span>0 ₫</span></div>
+                    <div><span>Giảm giá</span><strong><%=money.format(discountAmount)%> ₫</strong></div>
+                    <div class="total"><strong>Tổng thanh toán</strong><strong><%=money.format(grandTotal)%> ₫</strong></div>
+                </div>
+                <details>
+                    <summary>Chi tiết giỏ hàng (<%=cartCount%>)</summary>
+                    <% for (CartItem item : cart.values()) { %>
+                    <p><%=item.getQuantity()%> × <%=HtmlUtil.escape(item.getProduct().getProductName())%></p>
+                    <% } %>
+                </details>
+            </section>
+            <section class="panel">
+                <h2>Mã giảm giá</h2>
+                <div class="stack">
+                    <label class="field">Mã ưu đãi<input name="voucherCode" placeholder="Nhập mã giảm giá" value="<%=HtmlUtil.escape(voucherCode)%>"></label>
+                    <button class="button" formaction="<%=base%>/checkout" formnovalidate>Áp dụng mã</button>
+                    <% if (voucherSuccess != null) { %>
+                    <div class="actions"><span class="tag green"><%=HtmlUtil.escape(voucherCode)%></span>
+                        <button class="button alt slim" formaction="<%=base%>/checkout" formnovalidate name="removeVoucher" value="1">Bỏ mã</button>
+                    </div>
+                    <% } else if (voucherError != null) { %>
+                    <p role="alert"><%=HtmlUtil.escape(voucherError)%></p>
+                    <% } %>
+                </div>
+            </section>
+        </aside>
     </form>
+    <script>
+        const checkout = document.getElementById('checkoutForm');
+        function updateChoices() {
+            const pickup = checkout.elements.receiveMethod.value === 'pickup';
+            document.getElementById('address').hidden = pickup;
+            checkout.elements.shippingAddress.required = !pickup;
+            const method = checkout.elements.paymentMethod.value;
+            document.getElementById('qrHint').hidden = method !== 'BANK_TRANSFER';
+            document.getElementById('placeOrder').textContent = method === 'COD' ? 'Đặt hàng' : 'Tiếp tục thanh toán';
+        }
+        checkout.addEventListener('change', updateChoices);
+        window.addEventListener('pageshow', updateChoices);
+        updateChoices();
+    </script>
     <% } %>
 </main>
+
+<%@include file="store-foot.jspf"%>
 </body>
 </html>

@@ -1,9 +1,6 @@
-<%@page import="java.util.List"%>
-<%@page import="com.sweetpay.model.OrderDetail"%>
-<%@page import="com.sweetpay.model.Payment"%>
-<%@page import="com.sweetpay.model.Order"%>
-<%@page import="com.sweetpay.util.HtmlUtil"%>
 <%@page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
+<% String pageTitle = "Chi tiết đơn"; %>
+<%@include file="store-head.jspf"%>
 <%!
     private String viStatus(String status) {
         if (status == null) return "-";
@@ -28,20 +25,7 @@
         return status;
     }
 %>
-<!DOCTYPE html>
-<html lang="vi">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Chi tiết đơn hàng - SweetPay Bakery</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700&family=Open+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="<%=request.getContextPath()%>/assets/css/style.css?v=20260611-luxury1" rel="stylesheet">
-</head>
-<body class="sweet-order-page">
-<main class="container-xxl sweet-shell">
+
     <%
         Order order = (Order) request.getAttribute("order");
         Payment payment = (Payment) request.getAttribute("payment");
@@ -77,6 +61,9 @@
                     <p><strong>Hình thức nhận:</strong> <%=viStatus(order.getReceiveMethod())%></p>
                     <p><strong>Trạng thái đơn:</strong> <span class="badge bg-secondary"><%=viStatus(order.getOrderStatus())%></span></p>
                     <p><strong>Trạng thái thanh toán:</strong> <span class="badge bg-dark"><%=viStatus(order.getPaymentStatus())%></span></p>
+                    <% if(order.getReceiveTime()!=null){ %>
+                    <p><strong>Hẹn nhận bánh:</strong> <%=new java.text.SimpleDateFormat("dd/MM/yyyy HH:mm").format(order.getReceiveTime())%></p>
+                    <% } %>
                     <p><strong>Ngày đặt:</strong> <%=order.getOrderDate()%></p>
                     <p><strong>Ghi chú:</strong> <%=HtmlUtil.escapeOr(order.getNote(), "-")%></p>
                 </div>
@@ -145,6 +132,8 @@
         </div>
     </div>
     <% } %>
+
 </main>
+<%@include file="store-foot.jspf"%>
 </body>
 </html>

@@ -1,0 +1,9 @@
+<%@page pageEncoding="UTF-8"%>
+<footer class="footer"><div class="wrap">
+    <span>SweetBakery · Giao bánh lạnh theo khung giờ</span>
+    <div class="actions">
+        <a href="<%=request.getContextPath()%>/about">Về tiệm</a>
+        <a href="<%=request.getContextPath()%>/order-history">Theo dõi đơn</a>
+        <a href="<%=request.getContextPath()%>/login?staff=1">Khu vực nhân viên</a>
+    </div>
+</div></footer>

@@ -42,6 +42,11 @@ public class AdminDashboardServlet extends HttpServlet {
         Timestamp endExclusive = Timestamp.valueOf(spendingEndDate.plusDays(1).atStartOfDay());
         List<CustomerSpending> topCustomerSpendings = dao.getTopCustomersBySpending(startInclusive, endExclusive, 10);
 
+        try {
+            request.setAttribute("overview", new com.sweetpay.dao.OperationsDAO().reports(startInclusive, endExclusive));
+        } catch (Exception ex) {
+            getServletContext().log("Cannot load dashboard chart", ex);
+        }
         request.setAttribute("totalProducts", totalProducts);
         request.setAttribute("totalOrders", totalOrders);
         request.setAttribute("totalUsers", totalUsers);

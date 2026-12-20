@@ -43,6 +43,13 @@ public class ProductServlet extends HttpServlet {
                 return;
             }
 
+            try (java.sql.Connection c = com.sweetpay.util.DBContext.getConnection()) {
+                request.setAttribute("reviews",com.sweetpay.util.Sql.rows(c,
+                    "SELECT rating,comment,reply FROM product_reviews WHERE product_id=? AND visibility='visible' ORDER BY review_id DESC",id));
+            } catch (java.sql.SQLException | ClassNotFoundException e) {
+                getServletContext().log("Cannot load product reviews",e);
+                request.setAttribute("reviews",java.util.Collections.emptyList());
+            }
             request.setAttribute("product", product);
             request.getRequestDispatcher("/views/web/product-detail.jsp").forward(request, response);
             return;

@@ -1,0 +1,15 @@
+<%@page pageEncoding="UTF-8"%>
+<aside class="ops-sidebar"><a class="ops-brand" href="<%=opsContext%><%=AuthSessionUtil.home(session)%>">SweetBakery</a>
+<div class="ops-nav-label"><%=OpsView.label(opsRole)%></div>
+<nav aria-label="Điều hướng quản lý">
+<% if("admin".equals(opsRole)) { %>
+<a href="<%=opsContext%>/admin/dashboard">Tổng quan</a><a href="<%=opsContext%>/admin/fulfillment">Đơn hàng</a>
+<a href="<%=opsContext%>/admin/reconciliation">Đối soát thanh toán</a><a href="<%=opsContext%>/admin/products">Sản phẩm</a>
+<a href="<%=opsContext%>/admin/categories">Danh mục</a><a href="<%=opsContext%>/admin/vouchers">Khuyến mãi</a>
+<a href="<%=opsContext%>/staff/inventory">Tồn kho</a><a href="<%=opsContext%>/admin/staff">Nhân viên</a>
+<a href="<%=opsContext%>/admin/users">Người dùng</a><a href="<%=opsContext%>/admin/reports">Báo cáo kinh doanh</a>
+<a href="<%=opsContext%>/admin/reviews">Đánh giá</a>
+<% } else if("store_staff".equals(opsRole)) { %>
+<a href="<%=opsContext%>/staff/orders">Đơn cần chuẩn bị</a><a href="<%=opsContext%>/staff/inventory">Tồn kho bánh</a>
+<% } else { %><a href="<%=opsContext%>/delivery/orders">Đơn giao của tôi</a><% } %>
+</nav><div class="ops-sidebar-bottom"><a href="<%=opsContext%>/home">Xem cửa hàng ↗</a><a href="<%=opsContext%>/logout">Đăng xuất</a></div></aside>

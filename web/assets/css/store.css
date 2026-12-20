@@ -1,0 +1,69 @@
+body {min-height:100vh;display:flex;flex-direction:column}
+.main {flex:1}
+.account {position:relative;margin:0}
+.account summary {cursor:pointer;list-style:none}
+.account .panel {position:absolute;z-index:5;right:0;top:calc(100% + 12px);min-width:210px;box-shadow:0 8px 32px #39252915}
+.auth {max-width:960px;margin:0 auto;align-items:stretch}
+.auth .panel {align-content:center;padding:28px}
+.auth-photo,.staff-auth aside {height:100%;min-height:390px;border-radius:15px;object-fit:cover}
+.auth h1,.split.equal h1 {font-size:clamp(1.7rem,3vw,2.1rem)}
+.auth input,.field,.grid2 > *,.split > * {min-width:0}
+.detail-image {aspect-ratio:4/3}
+.product form,.filters,.newsletter form {margin-top:12px}
+.products {align-items:start}
+.products .product img {object-fit:cover}
+.newsletter {margin-top:22px;color:var(--muted)}
+.newsletter input {max-width:320px}
+summary {cursor:pointer}
+.qty input[type=number] {min-width:0;text-align:center;padding:2px;appearance:textfield}
+.qty input::-webkit-inner-spin-button {appearance:none}
+.cart-line h3 a {color:var(--ink);text-decoration:none}
+.cart-line form:last-child {text-align:right}
+.sweet-page-heading,.home-story-section,.row.g-4,.home-store-grid,.home-team-section .row {display:flex;gap:20px;justify-content:space-between;align-items:center;margin-bottom:22px}
+.row.g-4,.home-story-section,.home-store-grid {align-items:stretch}
+.row.g-4>*,.home-story-section>*,.home-store-grid>* {flex:1;min-width:0}
+.home-story-image img {max-height:350px;border-radius:15px}
+.avatar-wrapper img {width:125px;height:125px;border-radius:50%}
+.home-story-copy,.home-store-item,.card,.home-empty,.member-card {background:var(--paper);border:1px solid var(--line);border-radius:15px;padding:22px}
+.home-story-copy p,.card p,.card form,.home-store-grid,.filters,.card,.alert {margin-block:12px}
+.sweet-eyebrow {color:var(--wine);font-weight:650}
+.sweet-page-subtitle,.text-muted {color:var(--muted)}
+.card h5 {font-size:1.2rem;margin:0 0 15px}
+.table-responsive {overflow:auto}
+.btn {display:inline-flex;align-items:center;background:var(--wine);padding:7px 13px;border:1px solid var(--wine);border-radius:8px;text-decoration:none;font-weight:600;color:white}
+.btn-outline-dark,.btn-outline-secondary,.btn-sm {background:white;color:var(--wine);border-color:var(--line)}
+.alert,.badge {padding:6px 10px;border-radius:10px;background:var(--rose);color:var(--wine)}
+.badge {white-space:nowrap;font-size:.85rem}
+.alert-success,[data-state=completed] .badge {background:var(--mint);color:var(--green)}
+.d-flex {display:flex;gap:10px;flex-wrap:wrap}
+.text-center {text-align:center}
+.justify-content-center {justify-content:center}
+[hidden] {display:none!important}
+@media(max-width:850px){
+ .split.with-filter {grid-template-columns:1fr}
+ .split.with-filter>form {grid-template-columns:1fr 1fr}
+ .split.with-filter>form h2,.split.with-filter>form .actions {grid-column:1/-1}
+ .cart-line {grid-template-columns:65px 1fr}
+ .cart-line form:last-child {grid-column:2;text-align:left}
+ .sweet-page-heading,.home-story-section,.home-store-grid,.row.g-4 {flex-direction:column;align-items:stretch}
+}
+@media(max-width:660px){
+ .auth .auth-photo,.staff-auth aside {min-height:0;height:170px;display:block}
+ .auth .panel {padding:18px}
+ .account .panel {right:-55px}
+ .top .actions {gap:6px;font-size:.9rem}
+}
+
+.review {max-width:760px;margin:auto}
+.stars {display:flex;gap:6px;font-size:2rem;color:#ac9c90}
+.stars label {position:relative;cursor:pointer}
+.stars input {position:absolute;opacity:0}
+.stars label:focus-within {outline:2px solid var(--wine)}
+.stars label:has(:checked),.stars label:has(~ label :checked) {color:#97630b}
+.avatar-wrapper img {margin:auto}
+.cart-line .qty input {appearance:textfield;min-width:46px}
+.team-section .row {display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));align-items:stretch}
+.member-card {height:100%}
+.member-card h5 {font-size:1rem;margin:12px 0}
+.team-section h2,.home-store-section h2 {margin:20px 0}
+.home-store-item strong {display:block;margin-bottom:8px}

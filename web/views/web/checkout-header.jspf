@@ -1,0 +1,30 @@
+<%@page pageEncoding="UTF-8"%>
+<header class="top">
+    <div class="wrap">
+        <a class="brand" href="<%=base%>/home">SweetBakery</a>
+        <nav class="shop-nav"><a href="<%=base%>/home">Trang chủ</a><a href="<%=base%>/products">Menu bánh</a></nav>
+        <form class="search" action="<%=base%>/products">
+            <input name="q" aria-label="Tìm bánh" value="<%=com.sweetpay.util.HtmlUtil.escape(request.getParameter("q"))%>" placeholder="Tìm theo tên hoặc hương vị">
+            <button class="button">Tìm</button>
+        </form>
+        <div class="actions">
+            <% if (session.getAttribute("userId") == null) { %>
+            <a class="quiet" href="<%=base%>/login">Đăng nhập</a>
+            <% } else { %>
+            <details class="account">
+                <summary class="quiet">Tài khoản</summary>
+                <div class="panel stack">
+                    <strong><%=com.sweetpay.util.HtmlUtil.escape(session.getAttribute("userFullName"))%></strong>
+                    <a href="<%=base%>/profile">Hồ sơ của tôi</a>
+                    <a href="<%=base%>/order-history">Lịch sử đơn hàng</a>
+                    <% if (!"customer".equals(session.getAttribute("roleName"))) { %>
+                    <a href="<%=base%><%=com.sweetpay.util.AuthSessionUtil.home(session)%>">Quản lý cửa hàng</a>
+                    <% } %>
+                    <a href="<%=base%>/logout">Đăng xuất</a>
+                </div>
+            </details>
+            <% } %>
+            <a class="button" href="<%=base%>/cart">Giỏ hàng (<%=cartCount%>)</a>
+        </div>
+    </div>
+</header>

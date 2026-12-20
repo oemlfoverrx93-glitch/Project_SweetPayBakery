@@ -1,0 +1,22 @@
+<%@page pageEncoding="UTF-8"%>
+<% for (Product item : items) {
+    String detail = base + "/product-detail?id=" + item.getProductId();
+    boolean available = item.getQuantityInStock()!=null && item.getQuantityInStock()>0;
+%>
+<article class="product">
+    <a href="<%=detail%>"><img src="<%=base%>/<%=HtmlUtil.escape(StoreView.image(item))%>" alt="<%=HtmlUtil.escape(item.getProductName())%>" loading="lazy"></a>
+    <div>
+        <h3><a href="<%=detail%>"><%=HtmlUtil.escape(item.getProductName())%></a></h3>
+        <div class="row"><span class="price"><%=money.format(StoreView.price(item))%> ₫</span>
+            <small><%=HtmlUtil.escape(categoryNames.get(item.getCategoryId()))%></small>
+        </div>
+        <% if (!available) { %><small>Tạm hết hàng</small><% } else if (!onHome) { %>
+        <form method="post" action="<%=base%>/add-to-cart">
+            <input type="hidden" name="csrfToken" value="<%=csrfToken%>">
+            <input type="hidden" name="id" value="<%=item.getProductId()%>">
+            <button class="button slim alt">Thêm vào giỏ</button>
+        </form>
+        <% } %>
+    </div>
+</article>
+<% } %>
