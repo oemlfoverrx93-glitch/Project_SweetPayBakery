@@ -38,7 +38,7 @@
                 <div class="p-4 p-md-5">
                     <a class="home-logo d-inline-block mb-4" href="<%=request.getContextPath()%>/home">SWEETPAY<span>BAKERY</span></a>
                     <h2 class="fw-bold mb-2">Đăng nhập</h2>
-                    <p class="text-muted mb-4">Đăng nhập để thanh toán nhanh hơn và theo dõi trạng thái đơn hàng.</p>
+                    <p class="text-muted mb-4">Dùng email và mật khẩu của bạn. Quản trị viên sẽ vào trang quản trị, khách hàng sẽ vào cửa hàng.</p>
 
                     <% if ("invalid".equals(error)) { %>
                     <div class="alert alert-danger">Email hoặc mật khẩu chưa đúng.</div>

@@ -67,6 +67,7 @@
                     <a class="home-auth-link" href="<%=contextPath%>/logout">Đăng xuất</a>
                 </div>
             <% } else { %>
+                <a class="home-auth-link" href="<%=contextPath%>/register">Đăng ký</a>
                 <a class="home-auth-link primary" href="<%=contextPath%>/login">Đăng nhập</a>
             <% } %>
         </div>
