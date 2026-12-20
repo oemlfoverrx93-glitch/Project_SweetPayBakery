@@ -28,5 +28,3 @@ Cần SQL Server 2022, SSMS, JDK 21, NetBeans và Tomcat 9.
 |---|---|---|
 | Quản trị viên | admin@sweetpay.com | admin123 |
 | Khách hàng | customer@sweetpay.test | 123456 |
-
-Bạn cũng có thể chọn **Đăng ký** để tạo khách hàng mới. Để xem báo cáo mẫu, chọn từ 01/06/2026 đến 18/06/2026. Đổi mật khẩu mẫu trước khi cho phép truy cập từ bên ngoài.
